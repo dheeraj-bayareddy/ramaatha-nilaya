@@ -279,7 +279,9 @@ footer .fdate{font-family:var(--util);letter-spacing:.32em;font-size:.82rem;colo
 .hero-art .hang{transform-box:fill-box;transform-origin:top center}
 .hero .wrap{z-index:3;padding-top:clamp(150px,22vh,210px);padding-bottom:clamp(190px,32vw,300px);
   background:radial-gradient(ellipse 60% 44% at 50% 36%,rgba(254,249,236,.94) 0,rgba(254,249,236,.78) 55%,transparent 100%)}
-.hero .hosts-script{font-size:clamp(2.6rem,10vw,5rem)}
+.hero .hosts-script{font-size:clamp(2.6rem,10vw,5rem);
+  /* give the gold gradient room under the swashes so the M's curl and the j's tail aren't clipped; margins cancel the padding so nothing moves */
+  padding:.14em .35em .22em;margin:-.14em -.35em -.22em}
 .hero .gate-date{color:#6B5320}
 .begin{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);z-index:4;white-space:nowrap;
   font-family:var(--util);font-size:.64rem;letter-spacing:.2em;text-transform:uppercase;text-decoration:none;
@@ -1013,6 +1015,7 @@ html.poster .plate,html.poster #sound{display:none!important}
   /* ---------- hero: jasmine garlands with lotus buds ---------- */
   function strands(id,xs,ls){
     var g=document.getElementById(id); if(!g) return;
+    g.textContent='';
     xs.forEach(function(x,i){
       var len=ls[i],out=el('g',{transform:'translate('+x+',0)'}),sw=el('g',{'class':'hang'});
       sw.style.animationDelay=(-i*0.7)+'s';
@@ -1027,8 +1030,32 @@ html.poster .plate,html.poster #sound{display:none!important}
       sw.appendChild(bud); out.appendChild(sw); g.appendChild(out);
     });
   }
-  strands('jas',[150,205,290,475,530,670,725,910,995,1050],[250,330,300,110,50,50,110,300,330,250]);
-  strands('jasm',[112,150,240,278],[90,50,50,90]);
+  /* Garlands keep their full length wherever there is room. Where a strand would run into a line of
+     text (which depends on the screen width), it is trimmed to end just above that line. */
+  var JAS={id:'jas',xs:[150,205,290,475,530,670,725,910,995,1050],ls:[250,330,300,110,50,50,110,300,330,250]},
+      JASM={id:'jasm',xs:[112,150,240,278],ls:[90,50,50,90]};
+  function fitStrands(cfg){
+    var g=document.getElementById(cfg.id); if(!g||!g.ownerSVGElement) return;
+    if(g.ownerSVGElement.getBoundingClientRect().width===0) return;          // this scene is hidden at this width
+    var m=g.getScreenCTM(); if(!m) return;
+    var texts=[].slice.call(document.querySelectorAll('.hero .wrap > *')).map(function(n){
+      var r=document.createRange(); r.selectNodeContents(n); return r.getBoundingClientRect();
+    }).filter(function(b){return b.width>0&&b.height>0;});
+    var xs=[],ls=[];
+    cfg.xs.forEach(function(x,i){
+      var px=m.e+x*m.a, half=16*m.a, limit=Infinity;
+      texts.forEach(function(b){ if(px+half>b.left-8&&px-half<b.right+8) limit=Math.min(limit,b.top-10); });
+      var len=cfg.ls[i];
+      if(limit<Infinity) len=Math.min(len,(limit-m.f)/m.d-48);
+      if(len>=24){ xs.push(x); ls.push(len); }
+    });
+    strands(cfg.id,xs,ls);
+  }
+  function fitAll(){ fitStrands(JAS); fitStrands(JASM); }
+  fitAll();
+  if(document.fonts&&document.fonts.ready) document.fonts.ready.then(fitAll);
+  addEventListener('load',fitAll);
+  var fitT; addEventListener('resize',function(){ clearTimeout(fitT); fitT=setTimeout(fitAll,120); });
 
   /* ---------- petals ---------- */
   var cv=document.getElementById('petals'),ctx=cv.getContext('2d'),W=0,H=0,bits=[];
