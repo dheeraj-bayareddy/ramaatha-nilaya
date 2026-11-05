@@ -128,7 +128,7 @@ h1,h2,h3{font-family:var(--display);font-weight:400;color:var(--maroon);margin:0
 /* ============ audio toggle ============ */
 #sound{
   position:fixed;z-index:60;
-  right:max(16px,env(safe-area-inset-right,0px));
+  left:max(16px,env(safe-area-inset-left,0px));   /* bottom-left: hosting badges sit bottom-right */
   bottom:calc(16px + env(safe-area-inset-bottom,0px));
   width:50px;height:50px;border-radius:50%;cursor:pointer;
   background:var(--maroon);color:var(--paper);border:1px solid var(--gold-lt);
@@ -711,7 +711,7 @@ html.poster .plate,html.poster #sound{display:none!important}
   <div class="wrap">
     <p class="eyebrow rv">Where we gather</p>
     <h2 class="rv">Ramaatha Nilaya</h2>
-    <p class="addr rv">No. 119, Bettanapalya,<br>Kempegowda Badavane,<br>Near Sri Ranganatha Kalyana Mantapa,<br>Kengeri, Bengaluru – 560 074</p>
+    <p class="addr rv">No. 09, Bettanapalya,<br>Kempegowda Badavane,<br>Near Sri Ranganatha Kalyana Mantapa,<br>Kengeri, Bengaluru – 560 074</p>
     <div class="actions rv">
       <a class="btn solid" href="https://goo.gl/maps/qCfJhaYNvrdXa2799" target="_blank" rel="noopener">Open in Google Maps ↗</a>
       <button class="btn" id="copyAddr" type="button">Copy address</button>
@@ -1132,7 +1132,7 @@ html.poster .plate,html.poster #sound{display:none!important}
   tick();setInterval(tick,1000);
 
   /* ---------- copy ---------- */
-  var ADDR='Ramaatha Nilaya, No. 119, Bettanapalya, Kempegowda Badavane, Near Sri Ranganatha Kalyana Mantapa, Kengeri, Bengaluru 560074';
+  var ADDR='Ramaatha Nilaya, No. 09, Bettanapalya, Kempegowda Badavane, Near Sri Ranganatha Kalyana Mantapa, Kengeri, Bengaluru 560074';
   var CAL=['Gruha Pravesha — Ramaatha Nilaya','Friday, 20 November 2026',
     'Gruha Pravesha 8:40 AM · Satyanarayana Pooja 10:30 AM · Lunch 1:00 PM',ADDR].join('\n');
   function copier(btn,text,ok){
